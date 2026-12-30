@@ -30,8 +30,20 @@ describe("readInstagramFiles", () => {
       following: ["ben", "dan"],
       importedFiles: ["followers_1.json", "following.json"],
       ignoredFiles: [],
-      skippedEntries: 0
+      skippedEntries: 0,
+      followDates: { followers: [["ana", 1], ["ben", 1]], following: [["ben", 1], ["dan", 1]] }
     });
+  });
+
+  it("leaves out missing or invalid follow dates", async () => {
+    const file = jsonFile("followers_1.json", [
+      { string_list_data: [{ value: "ana" }] },
+      { string_list_data: [{ value: "ben", timestamp: 0 }] },
+      { string_list_data: [{ value: "cat", timestamp: 1700000000 }] }
+    ]);
+    const result = await readInstagramFiles([file, followingFile]);
+    expect(result.followers).toEqual(["ana", "ben", "cat"]);
+    expect(result.followDates.followers).toEqual([["cat", 1700000000]]);
   });
 
   it("merges split follower files and removes duplicates", async () => {
@@ -121,7 +133,8 @@ describe("readInstagramFiles with a ZIP", () => {
       following: ["dan"],
       importedFiles: ["followers_1.json", "following.json"],
       ignoredFiles: [],
-      skippedEntries: 0
+      skippedEntries: 0,
+      followDates: { followers: [["ana", 1]], following: [["dan", 1]] }
     });
   });
 

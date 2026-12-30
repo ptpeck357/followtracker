@@ -1,9 +1,14 @@
-import type { ImportResult } from "../types";
+import type { DatedName, ImportResult } from "../types";
 import { kindFromFileName, type ListKind } from "./exportFileNames";
 import { extractListFiles, isZip } from "./exportZip";
 
+type ParsedFollow = {
+  username: string;
+  followedAt: number | null;
+};
+
 type ParsedEntries = {
-  usernames: string[];
+  follows: ParsedFollow[];
   skipped: number;
 };
 
@@ -34,25 +39,32 @@ function usernameFromUrl(value: unknown): string | null {
   return toUsername(PROFILE_URL_PATTERN.exec(value)?.[1]);
 }
 
+function toTimestamp(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null;
+}
+
 /** Follower entries keep the username in `value`; newer following entries keep it in `title`. */
-function readEntry(entry: unknown): string[] {
+function readEntry(entry: unknown): ParsedFollow[] {
   if (!isRecord(entry)) return [];
   const items = Array.isArray(entry.string_list_data) ? entry.string_list_data.filter(isRecord) : [];
-  const values = items.map((item) => toUsername(item.value)).filter((name) => name !== null);
-  if (values.length) return values;
+  const follows = items.flatMap((item) => {
+    const username = toUsername(item.value);
+    return username ? [{ username, followedAt: toTimestamp(item.timestamp) }] : [];
+  });
+  if (follows.length) return follows;
   const fallback = toUsername(entry.title) ?? items.map((item) => usernameFromUrl(item.href)).find(Boolean);
-  return fallback ? [fallback] : [];
+  return fallback ? [{ username: fallback, followedAt: toTimestamp(items[0]?.timestamp) }] : [];
 }
 
 function parseEntries(entries: unknown[]): ParsedEntries {
-  const usernames: string[] = [];
+  const follows: ParsedFollow[] = [];
   let skipped = 0;
   for (const entry of entries) {
-    const names = readEntry(entry);
-    if (names.length) usernames.push(...names);
+    const found = readEntry(entry);
+    if (found.length) follows.push(...found);
     else skipped += 1;
   }
-  return { usernames, skipped };
+  return { follows, skipped };
 }
 
 function findList(data: unknown, kind: ListKind): unknown[] | null {
@@ -75,6 +87,10 @@ function findLists(data: unknown, fileName: string): Array<{ kind: ListKind; ent
     const entries = findList(data, kind);
     return entries ? [{ kind, entries }] : [];
   });
+}
+
+function getDatedNames(follows: Map<string, number | null>): DatedName[] {
+  return [...follows].filter((follow): follow is DatedName => follow[1] !== null);
 }
 
 async function readJson(file: File): Promise<unknown> {
@@ -107,7 +123,7 @@ export async function readInstagramFiles(selectedFiles: File[]): Promise<ImportR
   const jsonFiles = files.filter((file) => file.name.toLowerCase().endsWith(".json"));
   assertJsonSelected([...selectedFiles, ...zippedFiles], jsonFiles);
 
-  const lists: Record<ListKind, Set<string>> = { followers: new Set(), following: new Set() };
+  const lists: Record<ListKind, Map<string, number | null>> = { followers: new Map(), following: new Map() };
   const foundKinds = new Set<ListKind>();
   const importedFiles: string[] = [];
   const ignoredFiles = files.filter((file) => !jsonFiles.includes(file)).map((file) => file.name);
@@ -117,13 +133,15 @@ export async function readInstagramFiles(selectedFiles: File[]): Promise<ImportR
     const found = findLists(await readJson(file), file.name);
     (found.length ? importedFiles : ignoredFiles).push(file.name);
     for (const { kind, entries } of found) {
-      const { usernames, skipped } = parseEntries(entries);
-      if (entries.length && !usernames.length) {
+      const { follows, skipped } = parseEntries(entries);
+      if (entries.length && !follows.length) {
         throw new Error(`Couldn't read any usernames from ${file.name}. Instagram may have changed its export format.`);
       }
       foundKinds.add(kind);
       skippedEntries += skipped;
-      usernames.forEach((name) => lists[kind].add(name));
+      for (const { username, followedAt } of follows) {
+        lists[kind].set(username, followedAt ?? lists[kind].get(username) ?? null);
+      }
     }
   }
 
@@ -135,10 +153,11 @@ export async function readInstagramFiles(selectedFiles: File[]): Promise<ImportR
   }
 
   return {
-    followers: [...lists.followers].sort(),
-    following: [...lists.following].sort(),
+    followers: [...lists.followers.keys()].sort(),
+    following: [...lists.following.keys()].sort(),
     importedFiles,
     ignoredFiles,
-    skippedEntries
+    skippedEntries,
+    followDates: { followers: getDatedNames(lists.followers), following: getDatedNames(lists.following) }
   };
 }
