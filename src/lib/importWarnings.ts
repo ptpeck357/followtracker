@@ -1,8 +1,10 @@
-import type { ImportResult, RelationshipLists } from "../types";
+import type { DatedName, ImportResult, RelationshipLists } from "../types";
+import { formatDay } from "./format";
 
 const SUSPICIOUS_DROP_RATIO = 0.2;
 // Small accounts can lose 20% through a handful of ordinary unfollows.
 const MIN_SUSPICIOUS_DROP = 10;
+const SUSPICIOUS_DATE_GAP_SECONDS = 365 * 24 * 60 * 60;
 
 function findMissingParts(fileNames: string[]): string[] {
   const parts = new Set(
@@ -21,6 +23,21 @@ function describeDrop(label: string, before: number, after: number): string | nu
   const drop = before - after;
   if (drop < MIN_SUSPICIOUS_DROP || drop / before < SUSPICIOUS_DROP_RATIO) return null;
   return `Your ${label} count fell from ${before.toLocaleString()} to ${after.toLocaleString()}. The export may be incomplete, so check that you chose "All time" and selected every file.`;
+}
+
+function getEarliestDate(follows: DatedName[]): number {
+  return follows.reduce((earliest, [, followedAt]) => Math.min(earliest, followedAt), Infinity);
+}
+
+/** Instagram can apply a short date range to followers while still exporting everyone you follow. */
+function describeShortDateRange({ followers, followDates }: ImportResult): string | null {
+  // A follower without a date could be an old one, so the range is only known when all have dates.
+  if (!followers.length || followDates.followers.length < followers.length || !followDates.following.length) return null;
+  const firstFollower = getEarliestDate(followDates.followers);
+  const firstFollowing = getEarliestDate(followDates.following);
+  if (firstFollower - firstFollowing < SUSPICIOUS_DATE_GAP_SECONDS) return null;
+  const [followerDay, followingDay] = [firstFollower, firstFollowing].map((seconds) => formatDay(new Date(seconds * 1000)));
+  return `Your earliest follower is from ${followerDay}, but you've followed people since ${followingDay}. Older followers may be missing, so check that you chose "All time" for the export's date range.`;
 }
 
 function sameNames(first: string[], second: string[]): boolean {
@@ -42,6 +59,9 @@ export function getImportWarnings(result: ImportResult, previous?: RelationshipL
   if (result.skippedEntries) {
     warnings.push(`${result.skippedEntries.toLocaleString()} ${result.skippedEntries === 1 ? "entry" : "entries"} had no readable username and will be left out.`);
   }
+
+  const shortDateRange = describeShortDateRange(result);
+  if (shortDateRange) warnings.push(shortDateRange);
 
   if (previous) {
     const drops = [

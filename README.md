@@ -10,7 +10,7 @@ A private Instagram follower tracker. It compares the follower and following lis
 - Charts your follower count over time.
 - Keeps a history of up to 30 snapshots with counts and changes, which you can delete one at a time or all at once.
 - Reads the ZIP you download from Instagram directly, or its JSON files.
-- Previews each import and warns about missing files, sudden drops, and repeated exports before anything is saved.
+- Previews each import and warns about missing files, short date ranges, sudden drops, and repeated exports before anything is saved.
 - Searches each list and exports it as text.
 
 ## Get your Instagram data

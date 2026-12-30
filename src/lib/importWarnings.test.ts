@@ -51,4 +51,32 @@ describe("getImportWarnings", () => {
     const warnings = getImportWarnings(importResult({ followers: [], skippedEntries: 1 }));
     expect(warnings).toEqual(["The followers list is empty.", expect.stringContaining("1 entry had")]);
   });
+
+  describe("with follow dates", () => {
+    const following2014 = Date.UTC(2014, 10, 21) / 1000;
+    const followers2015 = Date.UTC(2015, 2, 1) / 1000;
+    const followers2026 = Date.UTC(2026, 11, 2) / 1000;
+
+    function datedImport(followerDates: number[], followerCount = followerDates.length): ImportResult {
+      return importResult({
+        followers: names(followerCount),
+        followDates: {
+          followers: followerDates.map((followedAt, index) => [`user${index}`, followedAt]),
+          following: [["user0", following2014], ["user1", followers2026]]
+        }
+      });
+    }
+
+    it("flags followers that are all much newer than the oldest follow", () => {
+      expect(getImportWarnings(datedImport([followers2026, followers2026 + 1]))).toEqual([expect.stringContaining("All time")]);
+    });
+
+    it("stays quiet when any follower is old", () => {
+      expect(getImportWarnings(datedImport([followers2026, followers2015]))).toEqual([]);
+    });
+
+    it("stays quiet when some followers have no date", () => {
+      expect(getImportWarnings(datedImport([followers2026], 2))).toEqual([]);
+    });
+  });
 });

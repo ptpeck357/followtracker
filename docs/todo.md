@@ -23,7 +23,7 @@
 - [ ] Compare any two snapshots, not only against the latest.
 - [ ] Handle username changes and deactivated accounts (the app currently only explains them).
 - [x] Filter lists to follows from the last 30 days.
-- [ ] Warn when every follow in a first import is recent, which suggests the export wasn't "All time".
+- [x] Warn when every follower in an import is recent, which suggests the export wasn't "All time".
 - [x] Chart follower counts over time.
 - [ ] Add CSV export.
 
