@@ -13,7 +13,7 @@ function extractEntries(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   const names = value.flatMap((item) => {
     const entry = item as InstagramEntry;
-    const fromList = entry.string_list_data?.map((x) => x.value).filter(Boolean) ?? [];
+    const fromList = entry.string_list_data?.map((x) => x.value ?? "").filter(Boolean) ?? [];
     const title = entry.title ? [entry.title] : [];
     return [...fromList, ...title];
   });
