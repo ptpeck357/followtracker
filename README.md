@@ -1,43 +1,60 @@
-# Instagram Follower Tracker
+# Followback
 
-A privacy-first React + TypeScript starter app for comparing Instagram follower and following exports.
+A private Instagram follower tracker. It compares the follower and following lists from your own Instagram data export, entirely in your browser.
 
-## Current scope
+## What it does
 
-- Import Instagram follower and following JSON files.
-- Compare accounts you follow against your followers.
-- Show accounts you do not follow back and mutual followers.
-- Import a second export to identify newly-followed and unfollowed accounts.
-- Store up to 30 snapshots in browser local storage.
-- Export the currently selected username list.
+- Shows who you follow that doesn't follow you back, who you don't follow back, and mutual followers.
+- Shows who unfollowed you and who is new since any earlier snapshot.
+- Keeps a history of up to 30 snapshots with counts and changes, which you can delete one at a time or all at once.
+- Previews each import and warns about missing files, sudden drops, and repeated exports before anything is saved.
+- Searches each list and exports it as text.
 
-## Important limitations
+## Get your Instagram data
 
-This MVP does **not** connect to Instagram or use Meta's API. Meta's official Instagram APIs do not provide the complete follower/following relationship data needed for a personal-account unfollower tracker. The app intentionally does not collect Instagram passwords, cookies, or session tokens.
+Menu names change from time to time, but the path is roughly:
 
-"Recently unfollowed" is inferred by comparing the latest imported follower snapshot with the previous one. It cannot identify people who unfollowed before the first snapshot was imported.
+1. In Instagram, open **Accounts Center → Your information and permissions** and request an export of your information.
+2. Choose **Followers and following**, format **JSON**, and date range **All time**. A shorter range leaves people out and produces false unfollows.
+3. Unzip the download and open `connections/followers_and_following`.
+4. In Followback, select `following.json` and **every** `followers_N.json` file together.
+
+Your first import is the baseline. Repeat the export later to see changes.
 
 ## Run locally
+
+Requires Node.js 22.12+, 24, or 26+.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite.
+| Command | Purpose |
+| --- | --- |
+| `npm run build` | Type-check and build for production |
+| `npm test` | Run the Vitest suite once |
+| `npm run test:watch` | Run tests on change |
+| `npm run lint` | Run ESLint |
 
-## Build
+## Limitations
 
-```bash
-npm run build
-```
-
-## Instagram export
-
-In Instagram, open **Accounts Center → Your information and permissions → Download your information**. Request the follower and following information in JSON format. Extract the downloaded ZIP and select the relevant follower and following `.json` files in the app.
-
-The export's exact file layout can vary. If import fails, inspect the JSON structure and update `src/lib/instagramExport.ts`.
+- **There is no live Instagram connection.** Meta's official API doesn't provide follower or following lists. See [docs/instagram-integration.md](docs/instagram-integration.md).
+- Changes are inferred by comparing snapshots, so nothing before your first import can be detected.
+- Someone who changed username, deactivated their account, or blocked you can look like an unfollower.
+- Snapshots are ordered by when you import them, so import older exports first.
+- Use one Instagram account per browser profile. Snapshots from different accounts would be compared with each other.
+- The parser is tested with synthetic files and has not yet been verified against a real export.
 
 ## Privacy
 
-Imported data is stored in this browser's local storage. It is not sent to a server. Clearing this browser's site data removes the stored snapshots. This is a starter implementation, not a security-audited product.
+Imported data stays in this browser's local storage and is never uploaded. Clearing site data removes it. Followback never asks for an Instagram password, cookie, or token. The page does load its fonts from Google Fonts, which reveals your IP address to Google but no Instagram data.
+
+## Code layout
+
+- `src/lib/`: parsing, comparison, import warnings, and storage. No React, and covered by tests.
+- `src/hooks/useSnapshots.ts`: snapshot state and persistence.
+- `src/components/`: interface components.
+- `src/App.tsx`: connects them.
+
+See [docs/plan.md](docs/plan.md) for the roadmap and [docs/todo.md](docs/todo.md) for open work.

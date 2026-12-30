@@ -1,35 +1,44 @@
 # TODO
 
-## Next up — validate the MVP
+## Next up — finish validating the MVP
 - [ ] Test with a real Instagram JSON export (follower and following files).
 - [ ] Confirm parser behavior for the exact export folder/file names.
-- [ ] Add unit tests for parsing, normalization, and set comparisons.
-- [ ] Add a visible first-import explanation: unfollows can only be detected after a second snapshot.
-- [ ] Add a snapshot history view with import date and follower/following counts.
-- [ ] Add a delete-one-snapshot and clear-all-history action with confirmation.
+- [x] Add unit tests for parsing, normalization, and set comparisons.
+- [x] Add a visible first-import explanation: unfollows can only be detected after a second snapshot.
+- [x] Add a snapshot history view with import date and follower/following counts.
+- [x] Add a delete-one-snapshot and clear-all-history action with confirmation.
 
 ## Import improvements
 - [ ] Support uploading the Instagram ZIP directly and extracting JSON in the browser.
-- [ ] Handle split follower files (for example, `followers_1.json`, `followers_2.json`).
-- [ ] Detect malformed JSON and partial exports.
-- [ ] Show a preview of counts before saving the snapshot.
-- [ ] Warn if a new snapshot has unexpectedly fewer records.
+- [x] Handle split follower files (for example, `followers_1.json`, `followers_2.json`).
+- [x] Detect malformed JSON and partial exports.
+- [x] Show a preview of counts before saving the snapshot.
+- [x] Warn if a new snapshot has unexpectedly fewer records.
+- [ ] Let users set the export date, so older exports can be imported out of order.
 
 ## Comparison improvements
-- [ ] Extract comparison logic into a dedicated module.
-- [ ] Add tests for newly followed, unfollowed, mutual, and non-mutual cases.
-- [ ] Consider username changes and deactivated accounts.
-- [ ] Add date range and snapshot-to-snapshot comparison selection.
+- [x] Extract comparison logic into a dedicated module.
+- [x] Add tests for newly followed, unfollowed, mutual, and non-mutual cases.
+- [x] Choose which older snapshot to compare the latest with.
+- [ ] Compare any two snapshots, not only against the latest.
+- [ ] Handle username changes and deactivated accounts (the app currently only explains them).
+- [ ] Chart follower counts over time.
 - [ ] Add CSV export.
 
 ## Product and engineering
-- [ ] Add automated formatting and lint checks to CI.
+- [ ] Decide whether to upgrade to the current major versions of React, Vite, Tailwind, TypeScript, and ESLint. ESLint 9 is no longer supported.
+- [ ] Add component tests (needs a DOM environment and Testing Library).
+- [ ] Add lint, test, and build checks to CI.
+- [ ] Add automated formatting.
+- [ ] Self-host fonts so the app makes no third-party requests.
+- [ ] Support tracking more than one Instagram account without mixing snapshots.
 - [ ] Add accessibility review for keyboard navigation and contrast.
-- [ ] Add README screenshots and setup notes.
+- [ ] Add README screenshots.
 - [ ] Decide whether a backend is actually needed before implementing hosted accounts.
-- [ ] Review Meta platform terms and current API capabilities before considering any integration.
+- [x] Review current Meta API capabilities ([findings](instagram-integration.md)).
+- [ ] Check whether Meta's Export Your Information archive includes follower lists.
 
 ## Explicit non-goals for MVP
-- [ ] Do not request or store Instagram passwords.
-- [ ] Do not store Instagram session cookies or private access tokens.
-- [ ] Do not depend on undocumented endpoints or scraping for production functionality.
+- Do not request or store Instagram passwords.
+- Do not store Instagram session cookies or private access tokens.
+- Do not depend on undocumented endpoints or scraping for production functionality.

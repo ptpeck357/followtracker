@@ -1,4 +1,4 @@
-# Product Plan: Instagram Follower Tracker
+# Product Plan: Followback
 
 ## 1. Product goal
 
@@ -16,6 +16,8 @@ The first version will not depend on the official Instagram API. Meta's official
 
 Avoid collecting Instagram passwords, session cookies, or access tokens. Avoid scraping private or undocumented endpoints as a production dependency: these methods can break, trigger security checks, and create account or terms-of-service risks.
 
+See [instagram-integration.md](instagram-integration.md) for the options reviewed and their sources.
+
 The supported MVP data source is a user-provided Instagram data export in JSON format.
 
 ## 3. MVP user flow
@@ -23,9 +25,10 @@ The supported MVP data source is a user-provided Instagram data export in JSON f
 1. User requests an Instagram data export containing follower and following information.
 2. User extracts the ZIP file locally.
 3. User selects the relevant JSON files in the app.
-4. App parses usernames and saves a timestamped snapshot in browser local storage.
-5. App compares the latest snapshot with the previous snapshot.
-6. User searches, reviews, and exports each result list.
+4. App previews the counts and warns about anything that looks incomplete.
+5. User saves the import as a timestamped snapshot in browser local storage.
+6. App compares the latest snapshot with the previous one, or an older one the user picks.
+7. User searches, reviews, and exports each result list.
 
 ## 4. Functional requirements
 
@@ -47,7 +50,7 @@ The supported MVP data source is a user-provided Instagram data export in JSON f
 - Store timestamped snapshots.
 - Keep a bounded history (30 snapshots in MVP).
 - Clearly explain that unfollow detection starts only after a baseline snapshot exists.
-- Allow users to clear stored history in a future iteration.
+- Allow users to delete one snapshot or clear all history, with confirmation.
 
 ### User experience
 - Responsive dashboard.
@@ -69,10 +72,15 @@ The supported MVP data source is a user-provided Instagram data export in JSON f
 - Future hosted version may use a backend and a database, but only after defining authentication, retention, encryption, and deletion requirements.
 
 ### Modules
-- `src/lib/instagramExport.ts`: parsing and normalization.
-- `src/lib/storage.ts`: local snapshot persistence.
 - `src/types.ts`: shared domain types.
-- `src/App.tsx`: dashboard and interactions.
+- `src/lib/instagramExport.ts`: parsing and normalization.
+- `src/lib/importWarnings.ts`: checks for incomplete or repeated imports.
+- `src/lib/comparison.ts`: relationship, change, and history calculations.
+- `src/lib/snapshots.ts`: snapshot creation, limit, and removal.
+- `src/lib/storage.ts`: validated local persistence.
+- `src/hooks/useSnapshots.ts`: snapshot state for React.
+- `src/components/`: interface components.
+- `src/App.tsx`: connects state to components.
 
 ## 6. Future roadmap
 
@@ -81,16 +89,20 @@ The supported MVP data source is a user-provided Instagram data export in JSON f
 - [x] JSON import and comparison UI.
 - [x] Local snapshot storage.
 - [x] Export active list.
+- [x] Unfollower list and comparison with any saved snapshot.
+- [x] Snapshot history with delete and clear-all.
+- [x] Import preview, validation counts, and warnings.
+- [x] Tests for parsing, comparison, warnings, and storage.
 - [ ] Verify parser against multiple real Instagram export formats.
-- [ ] Add clear-history and snapshot management UI.
 
 ### Phase 2 — Reliability
-- Support ZIP upload and extraction in-browser.
-- Add tests for export parsing and comparison logic.
-- Improve duplicate, renamed, deactivated, and missing-account handling.
-- Add import preview and validation counts.
-- Add CSV export and downloadable snapshot backup.
-- Add accessibility and mobile usability review.
+- [ ] Support ZIP upload and extraction in-browser.
+- [ ] Chart follower counts over time.
+- [ ] Add component tests.
+- [ ] Improve renamed, deactivated, and missing-account handling.
+- [ ] Add CSV export and downloadable snapshot backup and restore.
+- [ ] Move snapshots to IndexedDB if local storage proves too small for large accounts.
+- [ ] Complete an accessibility and mobile usability review.
 
 ### Phase 3 — Optional hosted app
 - Define account model and secure authentication.

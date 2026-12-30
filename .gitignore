@@ -1,0 +1,17 @@
+node_modules
+dist
+coverage
+*.local
+*.log
+*.tsbuildinfo
+.DS_Store
+
+.env
+.env.*
+!.env.example
+
+# Personal Instagram exports must never be committed
+instagram-*.zip
+connections/
+followers*.json
+following*.json
