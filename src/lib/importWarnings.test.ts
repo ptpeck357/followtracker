@@ -13,6 +13,7 @@ function importResult(overrides: Partial<ImportResult> = {}): ImportResult {
     importedFiles: ["followers_1.json", "following.json"],
     ignoredFiles: [],
     skippedEntries: 0,
+    followDates: { followers: [], following: [] },
     ...overrides
   };
 }

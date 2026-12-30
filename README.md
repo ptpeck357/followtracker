@@ -6,6 +6,7 @@ A private Instagram follower tracker. It compares the follower and following lis
 
 - Shows who you follow that doesn't follow you back, who you don't follow back, and mutual followers.
 - Shows who unfollowed you and who is new since any earlier snapshot.
+- Filters your lists to follows from the 30 days before an import, with the date of each. This works from the first import.
 - Charts your follower count over time.
 - Keeps a history of up to 30 snapshots with counts and changes, which you can delete one at a time or all at once.
 - Reads the ZIP you download from Instagram directly, or its JSON files.
@@ -44,6 +45,8 @@ npm run dev
 
 - **There is no live Instagram connection.** Meta's official API doesn't provide follower or following lists. See [docs/instagram-integration.md](docs/instagram-integration.md).
 - Changes are inferred by comparing snapshots, so nothing before your first import can be detected.
+- Instagram exports don't record when someone unfollows, so the "Last 30 days" filter doesn't apply to the unfollowed list.
+- Snapshots saved before the filter was added have no follow dates. Import again to use it.
 - Someone who changed username, deactivated their account, or blocked you can look like an unfollower.
 - Snapshots are ordered by when you import them, so import older exports first.
 - Use one Instagram account per browser profile. Snapshots from different accounts would be compared with each other.

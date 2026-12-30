@@ -7,7 +7,8 @@ const result: ImportResult = {
   following: ["ben"],
   importedFiles: ["followers_1.json", "following.json"],
   ignoredFiles: ["posts.json"],
-  skippedEntries: 0
+  skippedEntries: 0,
+  followDates: { followers: [], following: [] }
 };
 
 describe("snapshots", () => {

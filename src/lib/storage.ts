@@ -1,4 +1,4 @@
-import type { AccountSnapshot } from "../types";
+import type { AccountSnapshot, DatedName, FollowDates } from "../types";
 
 // Predates the Followback name. Renaming it would orphan snapshots people already saved.
 const STORAGE_KEY = "follower-tracker:snapshots:v1";
@@ -19,10 +19,28 @@ function isSnapshot(value: unknown): value is AccountSnapshot {
   );
 }
 
+function isDatedNameArray(value: unknown): value is DatedName[] {
+  return (
+    Array.isArray(value) &&
+    value.every((item) => Array.isArray(item) && item.length === 2 && typeof item[0] === "string" && Number.isFinite(item[1]))
+  );
+}
+
+function isFollowDates(value: unknown): value is FollowDates {
+  if (!value || typeof value !== "object") return false;
+  const candidate = value as Record<string, unknown>;
+  return isDatedNameArray(candidate.followers) && isDatedNameArray(candidate.following);
+}
+
+/** The lists are still useful without dates, so damaged dates don't discard the snapshot. */
+function dropInvalidDates(snapshot: AccountSnapshot): AccountSnapshot {
+  return isFollowDates(snapshot.recentFollows) ? snapshot : { ...snapshot, recentFollows: undefined };
+}
+
 export function loadSnapshots(): AccountSnapshot[] {
   try {
     const parsed: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
-    return Array.isArray(parsed) ? parsed.filter(isSnapshot) : [];
+    return Array.isArray(parsed) ? parsed.filter(isSnapshot).map(dropInvalidDates) : [];
   } catch {
     return [];
   }

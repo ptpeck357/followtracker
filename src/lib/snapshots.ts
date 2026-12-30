@@ -1,14 +1,17 @@
 import type { AccountSnapshot, ImportResult } from "../types";
+import { selectRecentFollows } from "./recentFollows";
 
 export const MAX_SNAPSHOTS = 30;
 
 export function createSnapshot(result: ImportResult): AccountSnapshot {
+  const importedAt = new Date().toISOString();
   return {
     id: crypto.randomUUID(),
-    importedAt: new Date().toISOString(),
+    importedAt,
     followers: result.followers,
     following: result.following,
-    sourceFileName: result.importedFiles.join(", ")
+    sourceFileName: result.importedFiles.join(", "),
+    recentFollows: selectRecentFollows(result, result.followDates, importedAt)
   };
 }
 

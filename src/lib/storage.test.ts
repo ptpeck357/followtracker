@@ -45,6 +45,13 @@ describe("snapshot storage", () => {
     expect(loadSnapshots()).toEqual([snapshot]);
   });
 
+  it("keeps valid follow dates and drops damaged ones", () => {
+    const dated = { ...snapshot, recentFollows: { followers: [["ana", 1700000000]], following: [] } };
+    const damaged = { ...snapshot, recentFollows: { followers: [["ana", "yesterday"]], following: [] } };
+    items.set(STORAGE_KEY, JSON.stringify([dated, damaged]));
+    expect(loadSnapshots()).toEqual([dated, snapshot]);
+  });
+
   it("explains a failed save", () => {
     vi.stubGlobal("localStorage", {
       setItem: () => {

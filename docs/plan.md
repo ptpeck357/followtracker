@@ -78,6 +78,7 @@ The supported MVP data source is a user-provided Instagram data export in JSON f
 - `src/lib/exportFileNames.ts`: recognizes follower and following files.
 - `src/lib/importWarnings.ts`: checks for incomplete or repeated imports.
 - `src/lib/comparison.ts`: relationship, change, and history calculations.
+- `src/lib/recentFollows.ts`: follow dates and the last 30 days filter.
 - `src/lib/snapshots.ts`: snapshot creation, limit, and removal.
 - `src/lib/storage.ts`: validated local persistence.
 - `src/hooks/useSnapshots.ts`: snapshot state for React.
@@ -99,6 +100,7 @@ The supported MVP data source is a user-provided Instagram data export in JSON f
 
 ### Phase 2 — Reliability
 - [x] Support ZIP upload and extraction in-browser.
+- [x] Filter lists to follows from the last 30 days.
 - [x] Chart follower counts over time.
 - [x] Add interface tests for the main flows.
 - [ ] Improve renamed, deactivated, and missing-account handling.
