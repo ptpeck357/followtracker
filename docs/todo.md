@@ -26,7 +26,8 @@
 - [ ] Add CSV export.
 
 ## Product and engineering
-- [ ] Decide whether to upgrade to the current major versions of React, Vite, Tailwind, TypeScript, and ESLint. ESLint 9 is no longer supported.
+- [x] Upgrade React, Vite, Tailwind, and ESLint to their current major versions.
+- [ ] Move from TypeScript 6.0 to 7 once `typescript-eslint` supports it (8.79 requires TypeScript below 6.1).
 - [x] Add interface tests for importing, comparing, and deleting.
 - [ ] Add lint, test, and build checks to CI.
 - [ ] Add automated formatting.
