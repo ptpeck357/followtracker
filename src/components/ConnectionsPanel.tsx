@@ -105,7 +105,7 @@ export function ConnectionsPanel({ lists, recentLists, snapshots, baseline, onBa
   return (
     <section className="content-card">
       <div className="section-heading">
-        <div><p className="eyebrow">RELATIONSHIP BREAKDOWN</p><h2>Your connections</h2></div>
+        <h2>Your connections</h2>
         <span className="snapshot-pill"><Clock3 size={14} /> {snapshots.length} snapshot{snapshots.length === 1 ? "" : "s"}</span>
       </div>
       <nav className="tabs" aria-label="Connection lists">
