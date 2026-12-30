@@ -82,7 +82,7 @@ function App() {
   return (
     <main className="app-shell">
       <header className="topbar">
-        <a className="brand" href="#"><span className="brand-mark">◎</span> follower<span>tracker</span></a>
+        <a className="brand" href="#"><span className="brand-mark">◎</span> follow<span>back</span></a>
         <div className="privacy"><ShieldCheck size={16} /> Private by design</div>
       </header>
       <Hero onSelectFiles={(files) => void previewFiles(files)} />
@@ -97,7 +97,7 @@ function App() {
       <ConnectionsPanel lists={lists} snapshots={snapshots} baseline={baseline} onBaselineChange={setBaselineId} />
       <HistoryPanel snapshots={snapshots} onDelete={setPendingDeletion} onClear={() => setPendingDeletion("all")} />
 
-      <footer><span>Follower Tracker · MVP</span><span>Data stays in this browser · No password required</span></footer>
+      <footer><span>Followback</span><span>Data stays in this browser · No password required</span></footer>
 
       {pendingImport && (
         <ImportPreview
