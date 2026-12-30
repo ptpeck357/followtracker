@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { addSnapshot } from "../lib/snapshots";
+import { addSnapshot, removeSnapshot } from "../lib/snapshots";
 import { loadSnapshots, saveSnapshots } from "../lib/storage";
 import type { AccountSnapshot } from "../types";
 
@@ -16,6 +16,8 @@ export function useSnapshots() {
 
   return {
     snapshots,
-    add: (snapshot: AccountSnapshot) => update((saved) => addSnapshot(saved, snapshot))
+    add: (snapshot: AccountSnapshot) => update((saved) => addSnapshot(saved, snapshot)),
+    remove: (id: string) => update((saved) => removeSnapshot(saved, id)),
+    clear: () => update(() => [])
   };
 }

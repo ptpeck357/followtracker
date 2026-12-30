@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
 import { ArrowDownLeft, ShieldCheck, UserMinus, UserPlus, Users } from "lucide-react";
+import { ConfirmDialog } from "./components/ConfirmDialog";
 import { ConnectionsPanel } from "./components/ConnectionsPanel";
 import { Hero } from "./components/Hero";
+import { HistoryPanel } from "./components/HistoryPanel";
 import { ImportPreview } from "./components/ImportPreview";
 import { StatsGrid } from "./components/StatsGrid";
 import { useSnapshots } from "./hooks/useSnapshots";
@@ -9,14 +11,17 @@ import { compareFollowers, compareRelationships } from "./lib/comparison";
 import { formatDate } from "./lib/format";
 import { readInstagramFiles } from "./lib/instagramExport";
 import { createSnapshot } from "./lib/snapshots";
-import type { ImportResult, RelationshipLists, Tab } from "./types";
+import type { AccountSnapshot, ImportResult, RelationshipLists, Tab } from "./types";
+
+type PendingDeletion = AccountSnapshot | "all";
 
 const EMPTY_LISTS: RelationshipLists = { followers: [], following: [] };
 
 function App() {
-  const { snapshots, add } = useSnapshots();
+  const { snapshots, add, remove, clear } = useSnapshots();
   const [baselineId, setBaselineId] = useState<string | null>(null);
   const [pendingImport, setPendingImport] = useState<ImportResult | null>(null);
+  const [pendingDeletion, setPendingDeletion] = useState<PendingDeletion | null>(null);
   const [error, setError] = useState("");
 
   const latest = snapshots[0];
@@ -63,6 +68,17 @@ function App() {
     }
   }
 
+  function confirmDeletion(target: PendingDeletion) {
+    setPendingDeletion(null);
+    setError("");
+    try {
+      if (target === "all") clear();
+      else remove(target.id);
+    } catch (err) {
+      showError(err);
+    }
+  }
+
   return (
     <main className="app-shell">
       <header className="topbar">
@@ -79,6 +95,7 @@ function App() {
 
       <StatsGrid stats={stats} />
       <ConnectionsPanel lists={lists} snapshots={snapshots} baseline={baseline} onBaselineChange={setBaselineId} />
+      <HistoryPanel snapshots={snapshots} onDelete={setPendingDeletion} onClear={() => setPendingDeletion("all")} />
 
       <footer><span>Follower Tracker · MVP</span><span>Data stays in this browser · No password required</span></footer>
 
@@ -88,6 +105,19 @@ function App() {
           previous={latest}
           onSave={() => saveImport(pendingImport)}
           onCancel={() => setPendingImport(null)}
+        />
+      )}
+      {pendingDeletion && (
+        <ConfirmDialog
+          title={pendingDeletion === "all" ? "Clear all history?" : "Delete this snapshot?"}
+          message={
+            pendingDeletion === "all"
+              ? "This removes every saved snapshot from this browser. It can't be undone."
+              : `This removes the snapshot from ${formatDate(pendingDeletion.importedAt)}. Changes will be recalculated from the ones that remain. It can't be undone.`
+          }
+          confirmLabel={pendingDeletion === "all" ? "Clear all" : "Delete"}
+          onConfirm={() => confirmDeletion(pendingDeletion)}
+          onCancel={() => setPendingDeletion(null)}
         />
       )}
     </main>
