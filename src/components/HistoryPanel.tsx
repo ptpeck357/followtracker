@@ -18,7 +18,7 @@ export function HistoryPanel({ snapshots, onDelete, onClear }: HistoryPanelProps
   return (
     <section className="content-card history-card">
       <div className="section-heading">
-        <div><p className="eyebrow">OVER TIME</p><h2>Snapshot history</h2></div>
+        <h2>Snapshot history</h2>
         <button className="secondary-button" onClick={onClear}><Trash2 size={14} /> Clear all</button>
       </div>
       {snapshots.length > 1 && <FollowerChart snapshots={snapshots} />}

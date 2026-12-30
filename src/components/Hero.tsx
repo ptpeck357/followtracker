@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { ArrowDownLeft, Check, FileUp, UserMinus } from "lucide-react";
+import { FileUp } from "lucide-react";
 
 type HeroProps = {
   onSelectFiles: (files: File[]) => void;
@@ -18,8 +18,7 @@ export function Hero({ onSelectFiles }: HeroProps) {
   return (
     <section className="hero">
       <div>
-        <p className="eyebrow">YOUR INSTAGRAM, DECODED</p>
-        <h1>Know who's<br /><em>following along.</em></h1>
+        <h1>Know who's following along.</h1>
         <p className="hero-copy">A clear picture of your follower relationships, without handing your Instagram password to a third party.</p>
         <button className="primary-button" onClick={() => inputRef.current?.click()}><FileUp size={17} /> Import Instagram data</button>
         <input ref={inputRef} className="hidden-input" type="file" accept=".zip,.json,application/zip,application/json" multiple aria-label="Instagram export files" onChange={(event) => handleChange(event.target)} />
@@ -34,12 +33,17 @@ export function Hero({ onSelectFiles }: HeroProps) {
           </ol>
         </details>
       </div>
-      <div className="hero-art" aria-hidden="true">
-        <div className="orbit orbit-one" /><div className="orbit orbit-two" />
-        <div className="profile-card"><div className="avatar">◎</div><div><b>your circle</b><small>connections, clarified</small></div><Check size={18} /></div>
-        <div className="floating-chip chip-a"><UserMinus size={16} /> Not following back</div>
-        <div className="floating-chip chip-b"><ArrowDownLeft size={16} /> Unfollowed</div>
-      </div>
+      <svg className="overlap-diagram" viewBox="0 0 400 260" aria-hidden="true">
+        <defs>
+          <clipPath id="following-circle"><circle cx={140} cy={130} r={125} /></clipPath>
+        </defs>
+        <circle className="overlap-following" cx={140} cy={130} r={125} />
+        <circle className="overlap-followers" cx={260} cy={130} r={125} />
+        <circle className="overlap-mutual" cx={260} cy={130} r={125} clipPath="url(#following-circle)" />
+        <text className="overlap-light-text" x={75} y={130}>You follow</text>
+        <text className="overlap-light-text" x={200} y={130}>Mutual</text>
+        <text className="overlap-dark-text" x={325} y={130}>Follow you</text>
+      </svg>
     </section>
   );
 }
