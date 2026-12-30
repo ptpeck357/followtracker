@@ -89,7 +89,7 @@ function App() {
 
       <section className="status-line" role="status">
         <span className="status-dot" />
-        {latest ? `Last import: ${formatDate(latest.importedAt)}` : "Import your Instagram follower and following JSON files to get started."}
+        {latest ? `Last import: ${formatDate(latest.importedAt)}` : "Import your Instagram export to get started."}
       </section>
       {error && <div className="error-banner" role="alert">{error}</div>}
 

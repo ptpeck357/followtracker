@@ -9,7 +9,7 @@
 - [x] Add a delete-one-snapshot and clear-all-history action with confirmation.
 
 ## Import improvements
-- [ ] Support uploading the Instagram ZIP directly and extracting JSON in the browser.
+- [x] Support uploading the Instagram ZIP directly and extracting JSON in the browser.
 - [x] Handle split follower files (for example, `followers_1.json`, `followers_2.json`).
 - [x] Detect malformed JSON and partial exports.
 - [x] Show a preview of counts before saving the snapshot.

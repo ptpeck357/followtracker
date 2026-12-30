@@ -22,15 +22,15 @@ export function Hero({ onSelectFiles }: HeroProps) {
         <h1>Know who's<br /><em>following along.</em></h1>
         <p className="hero-copy">A clear picture of your follower relationships, without handing your Instagram password to a third party.</p>
         <button className="primary-button" onClick={() => inputRef.current?.click()}><FileUp size={17} /> Import Instagram data</button>
-        <input ref={inputRef} className="hidden-input" type="file" accept=".json,application/json" multiple aria-label="Instagram JSON files" onChange={(event) => handleChange(event.target)} />
-        <p className="helper">Select the follower and following JSON files from your Instagram export.</p>
+        <input ref={inputRef} className="hidden-input" type="file" accept=".zip,.json,application/zip,application/json" multiple aria-label="Instagram export files" onChange={(event) => handleChange(event.target)} />
+        <p className="helper">Select the ZIP you downloaded from Instagram. It's opened on your device and never uploaded.</p>
         <details className="export-guide">
-          <summary>How do I get these files?</summary>
+          <summary>How do I get this file?</summary>
           <ol>
             <li>In Instagram, open <b>Accounts Center → Your information and permissions</b> and request an export of your information.</li>
             <li>Choose <b>Followers and following</b>, format <b>JSON</b>, and date range <b>All time</b>. A shorter range leaves people out.</li>
-            <li>Unzip the download and open <b>connections/followers_and_following</b>.</li>
-            <li>Select <b>following.json</b> and every <b>followers_1.json</b>, <b>followers_2.json</b>, and so on.</li>
+            <li>When it's ready, download the ZIP and select it here. If it comes in several parts, select them all.</li>
+            <li>Already unzipped? Select <b>following.json</b> and every <b>followers_1.json</b>, <b>followers_2.json</b>, and so on.</li>
           </ol>
         </details>
       </div>
