@@ -26,4 +26,4 @@ export type FollowerChanges = {
   newFollowers: string[];
 };
 
-export type Tab = "not-following-back" | "not-followed-back" | "new-followers" | "mutuals";
+export type Tab = "not-following-back" | "not-followed-back" | "unfollowed" | "new-followers" | "mutuals";
