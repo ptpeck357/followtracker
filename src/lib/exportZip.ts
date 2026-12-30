@@ -36,7 +36,7 @@ export async function extractListFiles(zip: File): Promise<File[]> {
     throw new Error(`${zip.name} couldn't be opened. The download may be incomplete, so try downloading it again.`);
   }
 
-  const files = Object.entries(entries).map(([path, content]) => new File([content], baseName(path)));
+  const files = Object.entries(entries).map(([path, content]) => new File([new Uint8Array(content)], baseName(path)));
   if (!files.length && hasHtmlLists) {
     throw new Error("This export is in HTML format. Request a new one from Instagram and choose JSON.");
   }

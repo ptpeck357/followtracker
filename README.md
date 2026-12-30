@@ -26,7 +26,7 @@ Your first import is the baseline. Repeat the export later to see changes.
 
 ## Run locally
 
-Requires Node.js 22.12+, 24, or 26+.
+Requires Node.js 22.22.2+, 24.15+, or 26+.
 
 ```bash
 npm install
