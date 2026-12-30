@@ -9,7 +9,11 @@ export type AccountSnapshot = RelationshipLists & {
   sourceFileName: string;
 };
 
-export type ImportResult = RelationshipLists;
+export type ImportResult = RelationshipLists & {
+  importedFiles: string[];
+  ignoredFiles: string[];
+  skippedEntries: number;
+};
 
 export type RelationshipComparison = {
   notFollowingBack: string[];
