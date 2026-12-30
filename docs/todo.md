@@ -27,7 +27,7 @@
 
 ## Product and engineering
 - [ ] Decide whether to upgrade to the current major versions of React, Vite, Tailwind, TypeScript, and ESLint. ESLint 9 is no longer supported.
-- [ ] Add component tests (needs a DOM environment and Testing Library).
+- [x] Add interface tests for importing, comparing, and deleting.
 - [ ] Add lint, test, and build checks to CI.
 - [ ] Add automated formatting.
 - [ ] Self-host fonts so the app makes no third-party requests.

@@ -100,7 +100,7 @@ The supported MVP data source is a user-provided Instagram data export in JSON f
 ### Phase 2 — Reliability
 - [x] Support ZIP upload and extraction in-browser.
 - [ ] Chart follower counts over time.
-- [ ] Add component tests.
+- [x] Add interface tests for the main flows.
 - [ ] Improve renamed, deactivated, and missing-account handling.
 - [ ] Add CSV export and downloadable snapshot backup and restore.
 - [ ] Move snapshots to IndexedDB if local storage proves too small for large accounts.
