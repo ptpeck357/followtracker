@@ -22,7 +22,7 @@
 - [x] Choose which older snapshot to compare the latest with.
 - [ ] Compare any two snapshots, not only against the latest.
 - [ ] Handle username changes and deactivated accounts (the app currently only explains them).
-- [ ] Chart follower counts over time.
+- [x] Chart follower counts over time.
 - [ ] Add CSV export.
 
 ## Product and engineering

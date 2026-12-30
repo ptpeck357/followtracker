@@ -1,8 +1,9 @@
 import { useMemo } from "react";
 import { Trash2 } from "lucide-react";
 import { buildHistory } from "../lib/comparison";
-import { formatDate } from "../lib/format";
+import { formatChange, formatDate } from "../lib/format";
 import type { AccountSnapshot } from "../types";
+import { FollowerChart } from "./FollowerChart";
 
 type HistoryPanelProps = {
   snapshots: AccountSnapshot[];
@@ -20,6 +21,7 @@ export function HistoryPanel({ snapshots, onDelete, onClear }: HistoryPanelProps
         <div><p className="eyebrow">OVER TIME</p><h2>Snapshot history</h2></div>
         <button className="secondary-button" onClick={onClear}><Trash2 size={14} /> Clear all</button>
       </div>
+      {snapshots.length > 1 && <FollowerChart snapshots={snapshots} />}
       <div className="table-scroll">
         <table>
           <thead>
@@ -33,8 +35,8 @@ export function HistoryPanel({ snapshots, onDelete, onClear }: HistoryPanelProps
                 <td>{snapshot.following.length.toLocaleString()}</td>
                 {changes ? (
                   <>
-                    <td className="gained">+{changes.newFollowers.length.toLocaleString()}</td>
-                    <td className="lost">−{changes.unfollowed.length.toLocaleString()}</td>
+                    <td className="gained">{formatChange(changes.newFollowers.length)}</td>
+                    <td className="lost">{formatChange(-changes.unfollowed.length)}</td>
                   </>
                 ) : (
                   <td colSpan={2} className="baseline">Baseline</td>

@@ -6,6 +6,7 @@ A private Instagram follower tracker. It compares the follower and following lis
 
 - Shows who you follow that doesn't follow you back, who you don't follow back, and mutual followers.
 - Shows who unfollowed you and who is new since any earlier snapshot.
+- Charts your follower count over time.
 - Keeps a history of up to 30 snapshots with counts and changes, which you can delete one at a time or all at once.
 - Reads the ZIP you download from Instagram directly, or its JSON files.
 - Previews each import and warns about missing files, sudden drops, and repeated exports before anything is saved.

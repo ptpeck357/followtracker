@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 
 function exportFiles(followers: string[], following: string[]): File[] {
@@ -28,6 +28,17 @@ function openTab(name: RegExp) {
 
 describe("App", () => {
   beforeAll(() => {
+    // jsdom has no layout, so give the chart a fixed width.
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(private callback: ResizeObserverCallback) {}
+        observe() {
+          this.callback([{ contentRect: { width: 600 } } as ResizeObserverEntry], this as unknown as ResizeObserver);
+        }
+        disconnect() {}
+      }
+    );
     // jsdom has no modal dialog support.
     HTMLDialogElement.prototype.showModal = function () {
       this.open = true;
@@ -74,6 +85,13 @@ describe("App", () => {
     const picker = screen.getByRole<HTMLSelectElement>("combobox", { name: /Changes since/ });
     await userEvent.selectOptions(picker, picker.options[1]);
     expect(screen.getByText("@ana")).toBeTruthy();
+  });
+
+  it("charts followers once there are two snapshots", async () => {
+    await importSnapshot(["ana", "ben"], ["ben"]);
+    expect(screen.queryByText("Followers over time")).toBeNull();
+    await importSnapshot(["ana", "ben", "cat"], ["ben"]);
+    expect(screen.getByRole("img", { name: /from 2 to 3 across 2 snapshots/ })).toBeTruthy();
   });
 
   it("deletes history only after confirmation", async () => {
