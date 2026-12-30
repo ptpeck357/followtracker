@@ -9,7 +9,7 @@
 - [x] Add a delete-one-snapshot and clear-all-history action with confirmation.
 
 ## Import improvements
-- [ ] Support uploading the Instagram ZIP directly and extracting JSON in the browser.
+- [x] Support uploading the Instagram ZIP directly and extracting JSON in the browser.
 - [x] Handle split follower files (for example, `followers_1.json`, `followers_2.json`).
 - [x] Detect malformed JSON and partial exports.
 - [x] Show a preview of counts before saving the snapshot.
@@ -22,12 +22,12 @@
 - [x] Choose which older snapshot to compare the latest with.
 - [ ] Compare any two snapshots, not only against the latest.
 - [ ] Handle username changes and deactivated accounts (the app currently only explains them).
-- [ ] Chart follower counts over time.
+- [x] Chart follower counts over time.
 - [ ] Add CSV export.
 
 ## Product and engineering
 - [ ] Decide whether to upgrade to the current major versions of React, Vite, Tailwind, TypeScript, and ESLint. ESLint 9 is no longer supported.
-- [ ] Add component tests (needs a DOM environment and Testing Library).
+- [x] Add interface tests for importing, comparing, and deleting.
 - [ ] Add lint, test, and build checks to CI.
 - [ ] Add automated formatting.
 - [ ] Self-host fonts so the app makes no third-party requests.

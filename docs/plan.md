@@ -23,8 +23,8 @@ The supported MVP data source is a user-provided Instagram data export in JSON f
 ## 3. MVP user flow
 
 1. User requests an Instagram data export containing follower and following information.
-2. User extracts the ZIP file locally.
-3. User selects the relevant JSON files in the app.
+2. User downloads the ZIP file.
+3. User selects the ZIP, or its extracted JSON files, in the app.
 4. App previews the counts and warns about anything that looks incomplete.
 5. User saves the import as a timestamped snapshot in browser local storage.
 6. App compares the latest snapshot with the previous one, or an older one the user picks.
@@ -74,6 +74,8 @@ The supported MVP data source is a user-provided Instagram data export in JSON f
 ### Modules
 - `src/types.ts`: shared domain types.
 - `src/lib/instagramExport.ts`: parsing and normalization.
+- `src/lib/exportZip.ts`: in-browser ZIP extraction.
+- `src/lib/exportFileNames.ts`: recognizes follower and following files.
 - `src/lib/importWarnings.ts`: checks for incomplete or repeated imports.
 - `src/lib/comparison.ts`: relationship, change, and history calculations.
 - `src/lib/snapshots.ts`: snapshot creation, limit, and removal.
@@ -96,9 +98,9 @@ The supported MVP data source is a user-provided Instagram data export in JSON f
 - [ ] Verify parser against multiple real Instagram export formats.
 
 ### Phase 2 — Reliability
-- [ ] Support ZIP upload and extraction in-browser.
-- [ ] Chart follower counts over time.
-- [ ] Add component tests.
+- [x] Support ZIP upload and extraction in-browser.
+- [x] Chart follower counts over time.
+- [x] Add interface tests for the main flows.
 - [ ] Improve renamed, deactivated, and missing-account handling.
 - [ ] Add CSV export and downloadable snapshot backup and restore.
 - [ ] Move snapshots to IndexedDB if local storage proves too small for large accounts.

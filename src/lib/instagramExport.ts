@@ -1,6 +1,6 @@
 import type { ImportResult } from "../types";
-
-type ListKind = "followers" | "following";
+import { kindFromFileName, type ListKind } from "./exportFileNames";
+import { extractListFiles, isZip } from "./exportZip";
 
 type ParsedEntries = {
   usernames: string[];
@@ -66,15 +66,6 @@ function findList(data: unknown, kind: ListKind): unknown[] | null {
   return null;
 }
 
-/**
- * Matches whole names such as `followers_1.json` or `following (2).json`. A looser match would
- * treat unrelated export files like `following_hashtags.json` as account lists.
- */
-function kindFromFileName(fileName: string): ListKind | null {
-  const letters = fileName.toLowerCase().replace(/\.json$/, "").replace(/[^a-z]/g, "").replace(/copy$/, "");
-  return letters === "followers" || letters === "following" ? letters : null;
-}
-
 function findLists(data: unknown, fileName: string): Array<{ kind: ListKind; entries: unknown[] }> {
   if (Array.isArray(data)) {
     const kind = kindFromFileName(fileName);
@@ -99,17 +90,22 @@ function assertJsonSelected(files: File[], jsonFiles: File[]): void {
   if (jsonFiles.length) return;
   const names = files.map((file) => file.name.toLowerCase());
   if (names.some((name) => name.endsWith(".zip"))) {
-    throw new Error("Unzip the export first, then select the follower and following JSON files inside it.");
+    throw new Error('This ZIP has no follower or following lists. Request an export that includes "Followers and following" in JSON format.');
   }
   if (names.some((name) => name.endsWith(".html"))) {
     throw new Error("This export is in HTML format. Request a new one from Instagram and choose JSON.");
   }
-  throw new Error("Select the follower and following JSON files from your Instagram export.");
+  throw new Error("Select your Instagram export ZIP, or the follower and following JSON files inside it.");
 }
 
-export async function readInstagramFiles(files: File[]): Promise<ImportResult> {
+export async function readInstagramFiles(selectedFiles: File[]): Promise<ImportResult> {
+  const looseFiles = selectedFiles.filter((file) => !isZip(file));
+  const zippedFiles: File[] = [];
+  for (const zip of selectedFiles.filter(isZip)) zippedFiles.push(...(await extractListFiles(zip)));
+
+  const files = [...looseFiles, ...zippedFiles];
   const jsonFiles = files.filter((file) => file.name.toLowerCase().endsWith(".json"));
-  assertJsonSelected(files, jsonFiles);
+  assertJsonSelected([...selectedFiles, ...zippedFiles], jsonFiles);
 
   const lists: Record<ListKind, Set<string>> = { followers: new Set(), following: new Set() };
   const foundKinds = new Set<ListKind>();

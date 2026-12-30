@@ -1,3 +1,4 @@
+import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { normalizeUsername, readInstagramFiles } from "./instagramExport";
 
@@ -91,10 +92,54 @@ describe("readInstagramFiles", () => {
   });
 
   it.each([
-    ["export.zip", /Unzip the export first/],
     ["following.html", /HTML format/],
-    ["photo.png", /Select the follower and following JSON files/]
+    ["photo.png", /Select your Instagram export ZIP/]
   ])("explains what to do with %s", async (name, message) => {
     await expect(readInstagramFiles([new File([""], name)])).rejects.toThrow(message);
+  });
+});
+
+describe("readInstagramFiles with a ZIP", () => {
+  const folder = "connections/followers_and_following";
+  const followers = strToU8(JSON.stringify([followerEntry("ana")]));
+  const following = strToU8(JSON.stringify({ relationships_following: [followingEntry("dan")] }));
+
+  function zipFile(entries: Record<string, Uint8Array>): File {
+    return new File([zipSync(entries)], "instagram-export.zip");
+  }
+
+  it("reads only the follower and following lists", async () => {
+    const zip = zipFile({
+      [`${folder}/followers_1.json`]: followers,
+      [`${folder}/following.json`]: following,
+      [`${folder}/following_hashtags.json`]: strToU8("not json"),
+      "__MACOSX/followers_1.json": strToU8("not json"),
+      "media/photo.jpg": strToU8("binary")
+    });
+    expect(await readInstagramFiles([zip])).toEqual({
+      followers: ["ana"],
+      following: ["dan"],
+      importedFiles: ["followers_1.json", "following.json"],
+      ignoredFiles: [],
+      skippedEntries: 0
+    });
+  });
+
+  it("combines an export split across several ZIPs", async () => {
+    const zips = [zipFile({ "followers_1.json": followers }), zipFile({ "following.json": following })];
+    expect(await readInstagramFiles(zips)).toMatchObject({ followers: ["ana"], following: ["dan"] });
+  });
+
+  it("explains an HTML export", async () => {
+    const zip = zipFile({ [`${folder}/followers_1.html`]: strToU8("<html>") });
+    await expect(readInstagramFiles([zip])).rejects.toThrow(/HTML format/);
+  });
+
+  it("explains a ZIP without the lists", async () => {
+    await expect(readInstagramFiles([zipFile({ "media/photo.jpg": strToU8("x") })])).rejects.toThrow(/no follower or following lists/);
+  });
+
+  it("explains a damaged ZIP", async () => {
+    await expect(readInstagramFiles([new File(["broken"], "export.zip")])).rejects.toThrow(/couldn't be opened/);
   });
 });

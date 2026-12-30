@@ -6,7 +6,9 @@ A private Instagram follower tracker. It compares the follower and following lis
 
 - Shows who you follow that doesn't follow you back, who you don't follow back, and mutual followers.
 - Shows who unfollowed you and who is new since any earlier snapshot.
+- Charts your follower count over time.
 - Keeps a history of up to 30 snapshots with counts and changes, which you can delete one at a time or all at once.
+- Reads the ZIP you download from Instagram directly, or its JSON files.
 - Previews each import and warns about missing files, sudden drops, and repeated exports before anything is saved.
 - Searches each list and exports it as text.
 
@@ -16,8 +18,9 @@ Menu names change from time to time, but the path is roughly:
 
 1. In Instagram, open **Accounts Center → Your information and permissions** and request an export of your information.
 2. Choose **Followers and following**, format **JSON**, and date range **All time**. A shorter range leaves people out and produces false unfollows.
-3. Unzip the download and open `connections/followers_and_following`.
-4. In Followback, select `following.json` and **every** `followers_N.json` file together.
+3. In Followback, select the downloaded ZIP. If the export comes in several parts, select them all.
+
+If you've already unzipped it, select `following.json` and **every** `followers_N.json` file from `connections/followers_and_following` instead.
 
 Your first import is the baseline. Repeat the export later to see changes.
 
@@ -52,7 +55,7 @@ Imported data stays in this browser's local storage and is never uploaded. Clear
 
 ## Code layout
 
-- `src/lib/`: parsing, comparison, import warnings, and storage. No React, and covered by tests.
+- `src/lib/`: ZIP reading, parsing, comparison, import warnings, and storage. No React, and covered by tests.
 - `src/hooks/useSnapshots.ts`: snapshot state and persistence.
 - `src/components/`: interface components.
 - `src/App.tsx`: connects them.
