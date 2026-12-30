@@ -87,6 +87,36 @@ describe("App", () => {
     expect(screen.getByText("@ana")).toBeTruthy();
   });
 
+  it("filters to follows from the last 30 days, even on the first import", async () => {
+    const daysAgo = (days: number) => Math.floor(Date.now() / 1000) - days * 24 * 60 * 60;
+    const toEntry = ([value, timestamp]: [string, number]) => ({ string_list_data: [{ value, timestamp }] });
+    const followers: Array<[string, number]> = [["ana", daysAgo(3)], ["ben", daysAgo(200)]];
+    const following: Array<[string, number]> = [["dan", daysAgo(5)], ["eve", daysAgo(90)]];
+    const dialog = await selectFiles([
+      new File([JSON.stringify(followers.map(toEntry))], "followers_1.json"),
+      new File([JSON.stringify(following.map(toEntry))], "following.json")
+    ]);
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save snapshot" }));
+    expect(screen.getByText("@eve")).toBeTruthy();
+
+    await userEvent.click(screen.getByRole("button", { name: "Last 30 days" }));
+    expect(screen.getByText("@dan")).toBeTruthy();
+    expect(screen.getByText(/^You followed /)).toBeTruthy();
+    expect(screen.queryByText("@eve")).toBeNull();
+
+    await openTab(/New followers/);
+    expect(screen.getByText("@ana")).toBeTruthy();
+    expect(screen.queryByText("@ben")).toBeNull();
+  });
+
+  it("explains when a snapshot has no follow dates", async () => {
+    await importSnapshot(["ana"], ["ben"]);
+    await userEvent.click(screen.getByRole("button", { name: "Last 30 days" }));
+    expect(screen.getByText("No follow dates in this snapshot")).toBeTruthy();
+    await openTab(/Unfollowed you/);
+    expect(screen.getByText(/always compares snapshots/)).toBeTruthy();
+  });
+
   it("charts followers once there are two snapshots", async () => {
     await importSnapshot(["ana", "ben"], ["ben"]);
     expect(screen.queryByText("Followers over time")).toBeNull();

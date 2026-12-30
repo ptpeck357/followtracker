@@ -3,7 +3,13 @@ import { ArrowUpRight } from "lucide-react";
 
 const PAGE_SIZE = 100;
 
-export function UserList({ usernames }: { usernames: string[] }) {
+type UserListProps = {
+  usernames: string[];
+  /** Short text shown beside a username, such as when the follow happened. */
+  getDetail?: (username: string) => string | undefined;
+};
+
+export function UserList({ usernames, getDetail }: UserListProps) {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const remaining = usernames.length - visibleCount;
 
@@ -14,6 +20,7 @@ export function UserList({ usernames }: { usernames: string[] }) {
           <li className="user-row" key={name}>
             <div className="user-avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</div>
             <span>@{name}</span>
+            {getDetail && <small>{getDetail(name)}</small>}
             <a href={`https://www.instagram.com/${encodeURIComponent(name)}/`} target="_blank" rel="noreferrer" aria-label={`View @${name} on Instagram`}>View profile <ArrowUpRight size={14} /></a>
           </li>
         ))}

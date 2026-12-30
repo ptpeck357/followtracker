@@ -10,6 +10,7 @@ import { useSnapshots } from "./hooks/useSnapshots";
 import { compareFollowers, compareRelationships } from "./lib/comparison";
 import { formatDate } from "./lib/format";
 import { readInstagramFiles } from "./lib/instagramExport";
+import { getRecentLists } from "./lib/recentFollows";
 import { createSnapshot } from "./lib/snapshots";
 import type { AccountSnapshot, ImportResult, RelationshipLists, Tab } from "./types";
 
@@ -30,6 +31,8 @@ function App() {
 
   const relationships = useMemo(() => compareRelationships(latest ?? EMPTY_LISTS), [latest]);
   const changes = useMemo(() => (latest && baseline ? compareFollowers(baseline, latest) : null), [latest, baseline]);
+
+  const recentLists = useMemo(() => (latest ? getRecentLists(latest, relationships) : null), [latest, relationships]);
 
   const lists: Record<Tab, string[]> = {
     "not-following-back": relationships.notFollowingBack,
@@ -94,7 +97,7 @@ function App() {
       {error && <div className="error-banner" role="alert">{error}</div>}
 
       <StatsGrid stats={stats} />
-      <ConnectionsPanel lists={lists} snapshots={snapshots} baseline={baseline} onBaselineChange={setBaselineId} />
+      <ConnectionsPanel lists={lists} recentLists={recentLists} snapshots={snapshots} baseline={baseline} onBaselineChange={setBaselineId} />
       <HistoryPanel snapshots={snapshots} onDelete={setPendingDeletion} onClear={() => setPendingDeletion("all")} />
 
       <footer><span>Followback</span><span>Data stays in this browser · No password required</span></footer>

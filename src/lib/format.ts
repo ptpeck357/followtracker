@@ -6,8 +6,8 @@ export function formatDate(isoDate: string): string {
 
 const dayFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 
-export function formatDay(isoDate: string): string {
-  return dayFormatter.format(new Date(isoDate));
+export function formatDay(date: string | Date): string {
+  return dayFormatter.format(new Date(date));
 }
 
 export function formatChange(change: number): string {
