@@ -2,19 +2,21 @@ import { useMemo, useState } from "react";
 import { ArrowDownLeft, ShieldCheck, UserMinus, UserPlus, Users } from "lucide-react";
 import { ConnectionsPanel } from "./components/ConnectionsPanel";
 import { Hero } from "./components/Hero";
+import { ImportPreview } from "./components/ImportPreview";
 import { StatsGrid } from "./components/StatsGrid";
 import { useSnapshots } from "./hooks/useSnapshots";
 import { compareFollowers, compareRelationships } from "./lib/comparison";
 import { formatDate } from "./lib/format";
 import { readInstagramFiles } from "./lib/instagramExport";
 import { createSnapshot } from "./lib/snapshots";
-import type { RelationshipLists, Tab } from "./types";
+import type { ImportResult, RelationshipLists, Tab } from "./types";
 
 const EMPTY_LISTS: RelationshipLists = { followers: [], following: [] };
 
 function App() {
   const { snapshots, add } = useSnapshots();
   const [baselineId, setBaselineId] = useState<string | null>(null);
+  const [pendingImport, setPendingImport] = useState<ImportResult | null>(null);
   const [error, setError] = useState("");
 
   const latest = snapshots[0];
@@ -38,13 +40,26 @@ function App() {
     { label: "Unfollowed you", value: changes?.unfollowed.length ?? null, icon: ArrowDownLeft }
   ];
 
-  async function importFiles(files: File[]) {
+  function showError(err: unknown) {
+    setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+  }
+
+  async function previewFiles(files: File[]) {
     setError("");
     try {
-      add(createSnapshot(await readInstagramFiles(files)));
+      setPendingImport(await readInstagramFiles(files));
+    } catch (err) {
+      showError(err);
+    }
+  }
+
+  function saveImport(result: ImportResult) {
+    setPendingImport(null);
+    try {
+      add(createSnapshot(result));
       setBaselineId(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Import failed. Check the selected files.");
+      showError(err);
     }
   }
 
@@ -54,7 +69,7 @@ function App() {
         <a className="brand" href="#"><span className="brand-mark">◎</span> follower<span>tracker</span></a>
         <div className="privacy"><ShieldCheck size={16} /> Private by design</div>
       </header>
-      <Hero onSelectFiles={(files) => void importFiles(files)} />
+      <Hero onSelectFiles={(files) => void previewFiles(files)} />
 
       <section className="status-line" role="status">
         <span className="status-dot" />
@@ -66,6 +81,15 @@ function App() {
       <ConnectionsPanel lists={lists} snapshots={snapshots} baseline={baseline} onBaselineChange={setBaselineId} />
 
       <footer><span>Follower Tracker · MVP</span><span>Data stays in this browser · No password required</span></footer>
+
+      {pendingImport && (
+        <ImportPreview
+          result={pendingImport}
+          previous={latest}
+          onSave={() => saveImport(pendingImport)}
+          onCancel={() => setPendingImport(null)}
+        />
+      )}
     </main>
   );
 }
